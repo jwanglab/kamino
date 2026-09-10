@@ -1,0 +1,22 @@
+[package]
+name = "kamino"
+version = "0.2.0"
+edition = "2024"
+description = "IGH clone analysis from nanopore sequencing"
+
+[[bin]]
+name = "kamino"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+memchr = "2"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+noodles = { version = "0.104", features = ["bam", "sam", "bgzf", "core"] }
+rammap-core = { version = "1.1.2", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
