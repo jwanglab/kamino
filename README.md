@@ -1,14 +1,11 @@
 kamino
 ======
 
-Detection and reconstruction of clonal IGH V(D)J rearrangements for B-cell
-malignancy MRD, from long read amplicon sequences or aligned WGS/adaptive sampling data.
+Detection and reconstruction of clonal IGH V(D)J rearrangements from long read amplicon sequences or aligned WGS/adaptive sampling data - for minimum residual disease monitoring in B-cell malignancies.
 
-Aligned BAMs may be on **T2T-CHM13v2.0** or **GRCh38**/**hg38**. The assembly is read
-from the BAM header (by the length of chromosome 14), and the matching IGH
-window is used: `chr14:99,789,469-101,205,136` on T2T, `chr14:105,536,437-106,929,844`
-on GRCh38. The gene map given to `detect --gene-map` must be built on the same
-assembly as the BAM.
+Aligned BAMs may be on T2T-CHM13v2.0 or GRCh38/hg38.
+The assembly is inferred from the BAM header (by the length of chromosome 14).
+The gene map given to `detect --gene-map` must be built on the same assembly as the BAM.
 
 
 Install
@@ -28,35 +25,13 @@ Input files
 |---|---|---|
 | `igh_ref.fa` | 560 IMGT germline segments: **507 V, 34 D, 19 J**. 72 of the V entries are non-functional pseudogene families whose names contain parentheses, e.g. `IGHV(III)-2-1`. | all commands |
 | `primers.fa` | 17 BIOMED2 primers: **15 forward** FR1 (`F_IGHV-FR1-A-1` ... `O-1`) and **2 reverse** J (`R_IGHJ-A-1`, `R_IGHJ-B-1`). The `F_`/`R_` name prefix is required and used by the code. | `detect`, `clone` |
-| `igh_gene_coords.tsv` | 517 genes with genomic coordinates: `gene <TAB> start <TAB> end <TAB> class`. **503 V and 14 J — no D entries**, because individual D segments are ~20 bp and too short to seed. Regenerate with [`kamino genemap`](#genemap--build-the-gene-coordinate-map). | `detect --gene-map` |
+| `igh_gene_coords.tsv` | 517 genes with genomic coordinates: `gene <TAB> start <TAB> end <TAB> class`. **503 V and 14 J — no D entries**, because individual D segments are ~20 bp and too short to seed. Regenerate with `genemap`. | `detect --gene-map` |
 
 BAM input additionally requires a `.bai` index alongside the BAM.
 
 
 Which command do I want?
 ------------------------
-
-```mermaid
-flowchart TD
-    START(["What do you have?"])
-    START --> WGS["Whole-genome BAM<br/>indexed, aligned"]
-    START --> AMP["Nanopore amplicon reads<br/>FASTA/FASTQ, gzip ok"]
-    START --> SURV["A known clone to track<br/>in a follow-up specimen"]
-
-    WGS --> DET["<b>detect</b><br/>runs all four phases,<br/>one clone set, no double-counted reads"]
-    AMP --> CLN["<b>clone</b><br/>amplicon clone calling"]
-    SURV --> FND["<b>find</b><br/>MRD surveillance search"]
-
-    DET --> PH["extract &rarr; junctions &rarr; segmap &rarr; dj<br/><i>order = decreasing expected yield</i>"]
-
-    DET --> OUT["JSON clone list on stdout<br/>+ optional read map TSV"]
-    CLN --> OUT
-
-    style DET fill:#2d6a4f,color:#fff
-    style PH fill:#7c4700,color:#fff
-    style CLN fill:#1d3557,color:#fff
-    style FND fill:#6a3d9a,color:#fff
-```
 
 `detect` reconstructs IGH rearrangements from long-read WGS/adaptive sampling data.
 
@@ -77,7 +52,7 @@ diagnostics, and summaries to **stderr**.
 They are not separate commands but can be selected individually using `--phases`.
 
 | Phase | Method |
-|---|---|---|---|
+|---|---|
 | `extract` | Finds primer-flanked FR1---J amplicons inside reads, assigns V/D/J, clusters, builds a consensus per clone. |
 | `junctions` | Identify rearrangement breakpoints from the alignment itself: takes a window either side of each soft-clip boundary and anchors it to a functional V region. |
 | `segmap` | Maps reads onto the germline segments themselves. The mapper places the long V; the J is found by DP in a bounded window beside it. |
